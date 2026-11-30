@@ -26,13 +26,14 @@ function normalize(row, index) {
   if (!title) errors.push('title requerido');
   if (!allowedOperations.has(operation)) errors.push('operation debe ser venta o renta');
   if (!allowedTypes.has(type)) errors.push('type no válido');
-  if (!Number.isFinite(price) || price <= 0) errors.push('price debe ser mayor que cero');
+  if (!Number.isFinite(price) || price < 0) errors.push('price debe ser cero o mayor');
   if (!city || !neighborhood || !location) errors.push('city, neighborhood y location requeridos');
   if (!images.length) errors.push('images debe contener al menos una URL o ruta');
   if (images.some(image => !(/^(https?:\/\/|\/)/i.test(image)))) errors.push('images solo admite rutas locales absolutas o URL http(s)');
   if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) errors.push('coordinates.latitude/longitude inválidas');
   if (errors.length) throw new Error(`Registro ${index + 1}: ${errors.join('; ')}`);
-  const priceFormatted = operation === 'renta' ? `${money(price)} / mes` : money(price);
+  const priceFormatted = String(row.priceFormatted || '').trim()
+    || (price === 0 ? 'Consultar' : operation === 'renta' ? `${money(price)} / mes` : money(price));
   return {
     propertyId, slug: slugify(title) + '-' + slugify(propertyId), title, operation, type, price, priceFormatted,
     city, neighborhood, location, description: String(row.description || ''),

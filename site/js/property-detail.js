@@ -360,13 +360,17 @@ document.addEventListener('DOMContentLoaded', async () => {
           name: d.title,
           operation: d.operation,
           type: d.type,
-          price: d.priceFormatted || `$${d.price.toLocaleString('es-MX')}`,
+          price: d.priceFormatted || (Number(d.price) > 0 ? `$${Number(d.price).toLocaleString('es-MX')}` : 'Consultar'),
           location: [d.neighborhood, d.city].filter(Boolean).join(', ') || d.location,
           description: d.description,
-          features: d.features && d.features.length ? d.features : [`${d.bedrooms || 3} rec.`, `${d.bathrooms || 2} baños`, `${d.areaM2 || 150} m²`],
+          features: d.features && d.features.length ? d.features : [
+            Number(d.bedrooms) > 0 ? `${d.bedrooms} rec.` : '',
+            Number(d.bathrooms) > 0 ? `${d.bathrooms} baños` : '',
+            Number(d.areaM2 || d.constructionAreaM2) > 0 ? `${d.areaM2 || d.constructionAreaM2} m²` : ''
+          ].filter(Boolean),
           images: d.images && d.images.length ? d.images : ['assets/hero-casa.jpg'],
-          latitude: d.coordinates?.latitude || 25.6866,
-          longitude: d.coordinates?.longitude || -100.3161
+          latitude: d.coordinates?.latitude ?? 25.6866,
+          longitude: d.coordinates?.longitude ?? -100.3161
         };
         render();
         return;

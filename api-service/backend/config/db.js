@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Property from '../models/Property.js';
 import { initialProperties } from '../seed/seedData.js';
+import { publishedListings } from '../seed/publishedListings.js';
 
 let isMongoConnected = false;
 
@@ -24,6 +25,7 @@ export const connectDB = async () => {
     console.log(`=================================================\n`);
 
     await seedDatabaseIfEmpty();
+    await insertPublishedListingsIfMissing();
 
   } catch (error) {
     isMongoConnected = false;
@@ -63,6 +65,21 @@ const seedDatabaseIfEmpty = async () => {
   }
 };
 
+const insertPublishedListingsIfMissing = async () => {
+  try {
+    for (const listing of publishedListings) {
+      await Property.updateOne(
+        { propertyId: listing.propertyId },
+        { $setOnInsert: listing },
+        { upsert: true, runValidators: true }
+      );
+    }
+  } catch (error) {
+    console.error('[MongoDB] No se pudieron registrar las nuevas fichas:', error.message);
+    if (process.env.NODE_ENV === 'production') throw error;
+  }
+};
+
 const scheduleReconnect = () => {
   setTimeout(async () => {
     if (!isMongoConnected) {
@@ -72,6 +89,7 @@ const scheduleReconnect = () => {
         isMongoConnected = true;
         console.log('[MongoDB] ¡Reconexión a MongoDB exitosa!');
         await seedDatabaseIfEmpty();
+        await insertPublishedListingsIfMissing();
       } catch (e) {
         // Silencioso en reintentos periódicos
         scheduleReconnect();

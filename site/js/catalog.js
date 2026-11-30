@@ -14,9 +14,11 @@
   const getFavoriteIdsFor = property => [property.propertyId, property.slug, property._id].filter(Boolean).map(String);
   const isFavorite = (property, favorites) => getFavoriteIdsFor(property).some(id => favorites.has(id));
   const getLocation = property => [property.neighborhood, property.city].filter(Boolean).join(', ') || property.location || 'Monterrey y área metropolitana';
-  const getPrice = property => property.priceFormatted || new Intl.NumberFormat('es-MX', {
-    style: 'currency', currency: 'MXN', maximumFractionDigits: 0
-  }).format(Number(property.price) || 0) + (property.operation === 'renta' ? ' / mes' : '');
+  const getPrice = property => property.priceFormatted || (Number(property.price) > 0
+    ? new Intl.NumberFormat('es-MX', {
+      style: 'currency', currency: 'MXN', maximumFractionDigits: 0
+    }).format(Number(property.price)) + (property.operation === 'renta' ? ' / mes' : '')
+    : 'Consultar');
   const getImage = property => {
     const value = Array.isArray(property.images) ? property.images[0] : '';
     if (!value) return '';
@@ -206,11 +208,11 @@
       container.replaceChildren(node);
     };
 
-    const matchesPrice = (price, range) => !range || (price >= range.min && price <= range.max);
+    const matchesPrice = (price, range) => !range || (price > 0 && price >= range.min && price <= range.max);
     const matchesLocation = (property, selected) => {
       if (!selected || selected === 'all') return true;
       const text = normalize([property.city, property.neighborhood, property.location].join(' '));
-      if (selected === 'monterrey') return /monterrey|san pedro|santiago|apodaca|guadalupe|san nicolas/.test(text);
+      if (selected === 'monterrey') return /monterrey|san pedro|santiago|apodaca|guadalupe|san nicolas|cadereyta|juarez|el carmen/.test(text);
       return text.includes(normalize(selected).replace(/-/g, ' '));
     };
 
@@ -347,8 +349,21 @@
       if (!mainGrid) return;
       const results = getListingResults();
       const sort = document.getElementById('sort-order')?.value || 'recommended';
-      if (sort === 'price-low') results.sort((a, b) => Number(a.price) - Number(b.price));
-      if (sort === 'price-high') results.sort((a, b) => Number(b.price) - Number(a.price));
+      const sortPrice = property => Number(property.price) > 0 ? Number(property.price) : null;
+      if (sort === 'price-low') results.sort((a, b) => {
+        const priceA = sortPrice(a);
+        const priceB = sortPrice(b);
+        if (priceA === null) return priceB === null ? 0 : 1;
+        if (priceB === null) return -1;
+        return priceA - priceB;
+      });
+      if (sort === 'price-high') results.sort((a, b) => {
+        const priceA = sortPrice(a);
+        const priceB = sortPrice(b);
+        if (priceA === null) return priceB === null ? 0 : 1;
+        if (priceB === null) return -1;
+        return priceB - priceA;
+      });
       filteredProperties = results;
       mainGrid.replaceChildren(...results.map(property => makeCard(property, favorites, updateFavoriteCount)));
       if (status) status.textContent = `${results.length} ${results.length === 1 ? 'propiedad disponible' : 'propiedades disponibles'} en el inventario.`;
