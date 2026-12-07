@@ -368,6 +368,13 @@ document.addEventListener('DOMContentLoaded', async () => {
           price: d.priceFormatted || (Number(d.price) > 0 ? `$${Number(d.price).toLocaleString('es-MX')}` : 'Consultar'),
           location: [d.neighborhood, d.city].filter(Boolean).join(', ') || d.location,
           description: d.description,
+          bedrooms: Number(d.bedrooms) || 0,
+          bathrooms: Number(d.bathrooms) || 0,
+          halfBathrooms: Number(d.halfBathrooms) || 0,
+          parking: Number(d.parking ?? d.parkingSpaces) || 0,
+          areaM2: Number(d.areaM2) || 0,
+          constructionAreaM2: Number(d.constructionAreaM2) || 0,
+          landAreaM2: Number(d.landAreaM2) || 0,
           features: d.features && d.features.length ? d.features : [
             Number(d.bedrooms) > 0 ? `${d.bedrooms} rec.` : '',
             Number(d.bathrooms) > 0 ? `${d.bathrooms} baños` : '',
