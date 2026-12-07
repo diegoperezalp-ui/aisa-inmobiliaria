@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">Fotografías de la propiedad pendientes</title>
+  <desc id="desc">Ilustración de una casa con un aviso claro de que las fotografías reales aún no están disponibles.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9e3dc"/>
+      <stop offset="1" stop-color="#e9e4f6"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#725a91"/>
+      <stop offset="1" stop-color="#bb7590"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <circle cx="950" cy="150" r="92" fill="#fff" opacity=".42"/>
+  <circle cx="170" cy="700" r="150" fill="#fff" opacity=".35"/>
+  <path d="M284 473 600 224l316 249v198H284z" fill="#fffaf8" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M235 481 600 194l365 287-43 54-322-252-322 252z" fill="url(#roof)"/>
+  <rect x="518" y="482" width="164" height="189" rx="10" fill="#f0d8d5"/>
+  <rect x="350" y="506" width="105" height="112" rx="9" fill="#d7d6ed"/>
+  <rect x="745" y="506" width="105" height="112" rx="9" fill="#d7d6ed"/>
+  <path d="M350 560h105M402 506v112M745 560h105M797 506v112" stroke="#fff" stroke-width="12"/>
+  <rect x="370" y="690" width="460" height="6" rx="3" fill="#d1a0a7" opacity=".65"/>
+  <rect x="354" y="718" width="492" height="70" rx="35" fill="#fff" opacity=".87"/>
+  <text x="600" y="761" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#654d76">Fotografías reales próximamente</text>
+</svg>

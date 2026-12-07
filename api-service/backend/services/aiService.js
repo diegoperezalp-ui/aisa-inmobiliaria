@@ -20,7 +20,7 @@ const getProperties = async () => {
   try {
     const { isMongoConnected } = getDBStatus();
     if (isMongoConnected) {
-      const dbProps = await Property.find({ status: 'disponible' }).lean();
+      const dbProps = await Property.find({ status: 'disponible', isPublic: true }).lean();
       if (dbProps && dbProps.length) return dbProps;
     }
   } catch (e) {

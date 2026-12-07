@@ -257,6 +257,7 @@ export const promotePreparation = async (req, res) => {
         title: preparation.title,
         slug: `${baseSlug}-${String(preparation._id).slice(-6)}`,
         propertyId: stablePropertyId,
+        isPublic: true,
         operation: 'venta',
         type: preparation.type,
         price: preparation.price,

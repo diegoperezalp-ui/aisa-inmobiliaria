@@ -47,7 +47,7 @@ export async function getWhatsAppCatalogFeed(req, res) {
   }
 
   try {
-    const properties = await Property.find({ status: 'disponible' })
+    const properties = await Property.find({ status: 'disponible', isPublic: true })
       .select('title slug propertyId description neighborhood city type operation bedrooms bathrooms constructionAreaM2 areaM2 landAreaM2 features condition price images')
       .sort({ updatedAt: -1, _id: 1 })
       .lean();

@@ -18,6 +18,11 @@ const propertySchema = new mongoose.Schema({
     unique: true,
     sparse: true
   },
+  isPublic: {
+    type: Boolean,
+    default: false,
+    index: true
+  },
   operation: {
     type: String,
     required: [true, 'La operación (venta o renta) es obligatoria'],

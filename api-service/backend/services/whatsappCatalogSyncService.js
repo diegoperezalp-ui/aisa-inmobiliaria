@@ -103,7 +103,7 @@ async function queueRemovedMongoProperty(mongoId) {
 
 export async function queueAllAvailableProperties() {
   if (mongoose.connection.readyState !== 1) return 0;
-  const properties = await Property.find({ status: 'disponible' }).lean();
+  const properties = await Property.find({ status: 'disponible', isPublic: true }).lean();
   for (const property of properties) await queuePropertyForCatalogSync(property);
   return properties.length;
 }

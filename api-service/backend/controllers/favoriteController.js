@@ -71,6 +71,7 @@ export const getMyFavorites = async (req, res) => {
       // Buscar los documentos completos de las propiedades
       const properties = (await Property.find({
         status: 'disponible',
+        isPublic: true,
         $or: [
           { propertyId: { $in: user.favorites } },
           { slug: { $in: user.favorites } }

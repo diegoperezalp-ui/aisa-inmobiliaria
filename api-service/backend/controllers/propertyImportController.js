@@ -47,6 +47,7 @@ function normalize(row, index) {
     parking: Number(row.parkingSpaces ?? row.parking) || 0,
     parkingSpaces: Number(row.parkingSpaces ?? row.parking) || 0,
     images, coordinates: { latitude, longitude }, featured: row.featured === true || row.featured === 'true',
+    isPublic: row.isPublic === undefined ? true : row.isPublic === true || row.isPublic === 'true',
     status: ['disponible', 'apartada', 'vendida', 'rentada'].includes(row.status) ? row.status : 'disponible'
   };
 }

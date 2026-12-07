@@ -226,7 +226,7 @@ export const approveConsignment = async (req, res) => {
       priceFormatted: new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(price),
       city, neighborhood, location, description, bedrooms, bathrooms, constructionAreaM2, landAreaM2,
       areaM2: constructionAreaM2, parking: 0, parkingSpaces: 0, images: photos.map(fileId => `${(process.env.AISA_API_URL || 'https://aisa-inmobiliaria-api.onrender.com').replace(/\/+$/, '')}/api/properties/${propertyObjectId}/photos/${fileId}`),
-      consignmentPhotos: photos, coordinates: { latitude, longitude }, featured: false, status: 'disponible'
+      consignmentPhotos: photos, coordinates: { latitude, longitude }, featured: false, isPublic: true, status: 'disponible'
     });
     await createdProperty.save();
     const claimed = await Consignment.findOneAndUpdate(

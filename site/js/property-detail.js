@@ -292,7 +292,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const stats = document.getElementById('property-stats');
     stats.innerHTML = '';
-    addStat(stats, 'Superficie', featureValue(features, /m²/i, property.areaM2 ? `${property.areaM2} m²` : 'No especificada'), '⌂');
+    const constructionArea = Number(property.constructionAreaM2) || 0;
+    const surfaceArea = Number(property.areaM2) || 0;
+    const landArea = Number(property.landAreaM2) || 0;
+    const builtArea = constructionArea || surfaceArea;
+    addStat(stats, constructionArea ? 'Construcción' : 'Superficie', builtArea ? `${builtArea} m²` : featureValue(features, /m²/i, 'No especificada'), '⌂');
+    if (landArea > 0) addStat(stats, 'Terreno', `${landArea} m²`, '⌖');
     addStat(stats, 'Recámaras', featureValue(features, /rec\./i, property.bedrooms ? `${property.bedrooms} rec.` : (isLand ? 'No aplica' : property.type === 'loft' ? 'Estudio' : 'No especificado')), '▦');
     addStat(stats, 'Baños', featureValue(features, /baño/i, property.bathrooms ? `${property.bathrooms} baños` : (isLand ? 'No aplica' : 'No especificado')), '◌');
     addStat(stats, 'Estacionamiento', featureValue(features, /auto|cajón/i, property.parking ? `${property.parking} autos` : 'No especificado'), '▣');

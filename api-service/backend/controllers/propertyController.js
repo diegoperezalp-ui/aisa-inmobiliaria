@@ -37,7 +37,7 @@ export const getProperties = async (req, res) => {
     const { isMongoConnected } = getDBStatus();
 
     if (isMongoConnected) {
-      const query = { status: 'disponible' };
+      const query = { status: 'disponible', isPublic: true };
       const textFilters = [];
 
       if (operation && operation !== 'all') {
@@ -90,7 +90,7 @@ export const getProperties = async (req, res) => {
         maxPrice,
         search,
         sort
-      }).filter(property => property.status === 'disponible').map(toPublicProperty);
+      }).filter(property => property.status === 'disponible' && property.isPublic === true).map(toPublicProperty);
 
       return res.json({
         success: true,
@@ -151,14 +151,14 @@ export const getPropertyByIdOrSlug = async (req, res) => {
         property = await Property.findOne({ $or: [{ slug: id }, { propertyId: id }] });
       }
 
-      if (!property || property.status !== 'disponible') {
+      if (!property || property.status !== 'disponible' || property.isPublic !== true) {
         return res.status(404).json({ success: false, message: 'Propiedad no encontrada.' });
       }
 
       return res.json({ success: true, data: toPublicProperty(property) });
     } else {
       const property = localStore.getPropertyByIdOrSlug(id);
-      if (!property || property.status !== 'disponible') {
+      if (!property || property.status !== 'disponible' || property.isPublic !== true) {
         return res.status(404).json({ success: false, message: 'Propiedad no encontrada.' });
       }
       return res.json({ success: true, data: toPublicProperty(property) });
@@ -246,6 +246,7 @@ export const createProperty = async (req, res) => {
         longitude: parsed.longitude
       },
       featured: Boolean(featured),
+      isPublic: req.body.isPublic !== false && req.body.isPublic !== 'false',
       status: 'disponible'
     };
 
@@ -278,7 +279,7 @@ export const updateProperty = async (req, res) => {
       'parkingSpaces', 'floors', 'age', 'maintenanceFee', 'appraisalFee',
       'condition', 'acceptedCredits', 'legalStatus', 'lotDimensions',
       'distribution', 'equipment', 'communityAmenities', 'nearbyServices',
-      'images', 'coordinates', 'featured', 'status'
+      'images', 'coordinates', 'featured', 'isPublic', 'status'
     ];
     const updates = {};
 
@@ -292,6 +293,10 @@ export const updateProperty = async (req, res) => {
       const number = parseBoundedNumber(updates[field], field);
       if (number === null) return res.status(400).json({ success: false, message: `El campo ${field} debe ser numérico y estar dentro de un rango válido.` });
       updates[field] = number;
+    }
+
+    if (Object.hasOwn(updates, 'isPublic') && typeof updates.isPublic !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'El campo de publicación debe ser verdadero o falso.' });
     }
 
     if (Object.hasOwn(updates, 'price')) {
